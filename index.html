@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    // 아이폰에서만 입력 시 자동 확대 차단 (손가락 확대는 유지됨)
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+      document.querySelector('meta[name=viewport]').content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0';
+    }
+  </script>
   <title>FILM NOTE - 관람 기록</title>
   <link rel="apple-touch-icon" href="icon.svg">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
