@@ -2173,22 +2173,6 @@ window.deleteCurrentRecord = async function() {
             isTitleLikelyMatch(r.original_title, movieNm)
           );
 
-          // ===================== 2. KMDB 제목 검색 =====================
-          // 주의: cleanedSearchTitle이 아니라 movieNm(KOFIC 원본 제목)을 그대로 씀.
-          // "4K 리마스터링", "재개봉" 같은 수식어는 TMDB(국제 DB) 검색을 방해해서
-          // 떼어냈던 거지만, KMDB는 KOFIC과 같은 국내 영화 생태계의 공식 아카이브라
-          // 오히려 그 수식어가 붙은 원래 등록 제목 그대로 검색해야 정확도가 높음.
-          let kAllResults = [];
-          try {
-            const kmdbUrl = `https://api.koreafilm.or.kr/openapi-data2/wisenut/search_api/search_json2.jsp?collection=kmdb_new2&detail=Y&query=${encodeURIComponent(movieNm)}&ServiceKey=${KMDB_KEY}`;
-            const kRes = await fetch(kmdbUrl);
-            const kData = await kRes.json();
-            kAllResults = kData?.Data?.[0]?.Result || [];
-          } catch (e) {
-            console.error("KMDB 검색 실패:", e);
-          }
-          const kmdbPlausible = kAllResults.filter(r => isTitleLikelyMatch(r.title, movieNm));
-
           // ===================== 3. TMDB 안전장치: 제목+연도 정확히 일치 =====================
           // (제작연도/개봉연도 중 하나라도 TMDB의 release_date 연도와 맞으면 인정)
           if (targetYears.size > 0) {
@@ -2198,6 +2182,24 @@ window.deleteCurrentRecord = async function() {
             );
             if (exact) posterUrl = `https://image.tmdb.org/t/p/w780${exact.poster_path}`;
           }
+
+          // KMDB는 TMDB에서 정확히 일치하는 포스터를 못 찾았을 때만 조회 (속도 개선)
+          // ===================== 2. KMDB 제목 검색 =====================
+          // 주의: cleanedSearchTitle이 아니라 movieNm(KOFIC 원본 제목)을 그대로 씀.
+          // "4K 리마스터링", "재개봉" 같은 수식어는 TMDB(국제 DB) 검색을 방해해서
+          // 떼어냈던 거지만, KMDB는 KOFIC과 같은 국내 영화 생태계의 공식 아카이브라
+          // 오히려 그 수식어가 붙은 원래 등록 제목 그대로 검색해야 정확도가 높음.
+          let kAllResults = [];
+          if (posterUrl === DEFAULT_POSTER)
+          try {
+            const kmdbUrl = `https://api.koreafilm.or.kr/openapi-data2/wisenut/search_api/search_json2.jsp?collection=kmdb_new2&detail=Y&query=${encodeURIComponent(movieNm)}&ServiceKey=${KMDB_KEY}`;
+            const kRes = await fetch(kmdbUrl, { signal: AbortSignal.timeout(4000) });
+            const kData = await kRes.json();
+            kAllResults = kData?.Data?.[0]?.Result || [];
+          } catch (e) {
+            console.error("KMDB 검색 실패:", e);
+          }
+          const kmdbPlausible = kAllResults.filter(r => isTitleLikelyMatch(r.title, movieNm));
 
           // ===================== 4. KMDB 안전장치: 제목+연도 정확히 일치 =====================
           if (posterUrl === DEFAULT_POSTER && targetYears.size > 0) {
