@@ -482,6 +482,11 @@
   .promo-bar-fill, .stat-bar-fill { background: linear-gradient(90deg, #d29a3a, #b58d53); height: 100%; border-radius: 6px; }
 
   .search-result-empty { text-align: center; color: #999; font-size: 0.85rem; padding: 20px 0; }
+
+  /* 아이폰: 입력칸 글자가 16px 미만이면 포커스 때 자동 확대됨 */
+  @supports (-webkit-touch-callout: none) {
+    input, select, textarea { font-size: 16px !important; }
+  }
   </style>
 </head>
 <body>
